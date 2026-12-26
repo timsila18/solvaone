@@ -42,10 +42,10 @@
 
 ## Domain Setup
 
-- Apex A record: `76.76.21.21`.
-- `www` CNAME: `cname.vercel-dns-0.com`.
-- Remove old A and AAAA records.
-- Confirm Vercel domain status and SSL certificate.
+- Release only from timsila18/solvaone-app-platform on DigitalOcean App Platform. This repository is a source archive.
+- Verify the apex A records against DigitalOcean (162.159.140.98 and 172.66.0.96 at cutover).
+- Point www and jobs to solvaone-brbwd.ondigitalocean.app. Keep mail and unrelated DNS records intact.
+- Confirm all three domains are active with valid TLS. Test /healthz, /livez and the job-hunting form.
 
 ## Production Testing
 

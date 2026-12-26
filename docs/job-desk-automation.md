@@ -2,7 +2,7 @@
 
 The Job Desk ingests permitted public job feeds. Admins may add a verified vacancy manually. Feed listings are cached once for all clients; closed listings are removed from matching after a successful refresh. Paid, readable CV intake queues preparation automatically. The admin reviews and approves the latest CV; that approval queues fresh discovery and matching. Suitable new matches queue tailored one-page cover letters, with OpenAI usage and estimated cost recorded in `job_desk_ai_runs`.
 
-`job_desk_tasks` is a leased queue. `claim_job_desk_task` uses a row lock so only one worker can claim a task. A failed task is retried with backoff, up to three attempts. Supabase pg_cron calls the Vercel worker every five minutes using a token stored in Vault. The Vercel Hobby-compatible daily cron is a fallback; it is not sufficient alone for prompt queue processing. Check failed `process_cv` tasks and unreadable intake files before approving an order.
+`job_desk_tasks` is a leased queue. `claim_job_desk_task` uses a row lock so only one worker can claim a task. A failed task is retried with backoff, up to three attempts. The application runs on DigitalOcean. Verify the actual scheduler and recent receipts before assuming any queue is active. Check failed `process_cv` tasks and unreadable intake files before approving an order.
 
 Every application requires an approved CV, recorded payment, client processing consent, and a prepared cover letter. New job-search intakes also record one explicit application authorization with a frozen snapshot of target roles, locations, work arrangement, and exclusions in `job_desk_orders.service_details.applicationScope`; the order-level flag is `application_authorized`. This is a separate checkbox on public intake, or a recorded WhatsApp authorization and evidence on admin intake. Merely receiving a CV is not authorization. Prepared matches inside that scope and above the automatic suitability threshold queue submission without repeated consent links. A legacy order remains on the prior per-vacancy link path until the admin records a one-time scope; out-of-scope matches still need a client exception approval. The order page can revoke automatic authorization. The worker rechecks the scope and order status immediately before sending.
 
@@ -19,12 +19,6 @@ When no verified email provider is configured, authorized email applications pau
 Operational checks: inspect `job_desk_tasks` for failed tasks, `job_desk_sources.last_error` for feed failures, `job_desk_applications` for `needs_human`, and Supabase cron run history for scheduler health. Use the admin controls to retry a failed feed or matching run after fixing the cause. Do not mark a portal application submitted without an external confirmation.
 
 Discovery targets ten suitable openings, not ten guaranteed submissions. The catalogue includes Talent Safari, The Global Talent Co and the official Accor Kenya feed (country-filtered before pagination). Matching reviews up to 64 evidence candidates with full adverts, cached per order/profile/input/review version. Explicit mandatory requirements require documented CV evidence; missing requirements prevent selection. The coverage panel displays reviewed counts and rejection examples. When fewer than ten matches exist, stale sources refresh and rematch; existing submission locks prevent duplicate sending. Regional/national title modifiers do not exclude related sales-manager titles. City-country input such as `Nairobi, Kenya, Mombasa, Kenya` authorizes those cities, not all of Kenya. Unsupported portals remain assisted handoffs, never confirmed submissions.
-# Frequent Queue Recovery
+# Queue recovery
 
-The GitHub `Job Desk Queue Recovery` workflow runs approximately every five
-minutes and can also be dispatched manually. GitHub schedules may be delayed.
-It calls the production worker using a dedicated repository secret,
-`SOLVAONE_JOB_DESK_WORKER_SECRET`, matching the server-only Vercel
-`JOB_DESK_WORKER_SECRET`. The daily Vercel cron remains a fallback. No checkout
-or repository write permission is granted to the workflow. Task leases and
-submission locks remain responsible for preventing duplicate processing/sends.
+The archived recovery workflow is manual only. There is no scheduled deployment or automatic queue drain in this repository. Inspect task leases and submission locks on the active service before any manual recovery. The training review timer is a separate process inside the DigitalOcean app.

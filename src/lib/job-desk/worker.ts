@@ -421,7 +421,7 @@ async function processTask(task: Task) {
 
 export async function runJobDeskWorker({ maxTasks = 10, maxRunMs = 45000, orderId }: { maxTasks?: number; maxRunMs?: number; orderId?: string } = {}) {
   const db = createSupabaseAdminClient();
-  const workerId = `vercel-${crypto.randomUUID()}`;
+  const workerId = `digitalocean-${crypto.randomUUID()}`;
   const deadline = Date.now() + maxRunMs;
   let processed = 0;
   for (let index = 0; index < maxTasks && Date.now() < deadline; index += 1) {

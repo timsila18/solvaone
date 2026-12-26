@@ -8,11 +8,11 @@ One application row acts as a compare-and-set send lock. Provider acceptance, ma
 
 ## Delivery Webhook Setup
 
-In Resend, add `https://solvaone.co.ke/api/job-desk/email-events` for email.sent, email.delivered, email.delivery_delayed, email.bounced, email.failed and email.complained. Store its signing secret as `RESEND_WEBHOOK_SECRET` in Vercel production and redeploy. This route verifies signed raw payloads, timestamps and event ordering. It records employer delivery and queues client updates to the client email saved on the order. Client-update delivery is tracked separately in task results. A provider acceptance is not proof of employer review.
+In Resend, add `https://www.solvaone.co.ke/api/job-desk/email-events` for email.sent, email.delivered, email.delivery_delayed, email.bounced, email.failed and email.complained. Store its signing secret as `RESEND_WEBHOOK_SECRET` as an encrypted DigitalOcean runtime setting and redeploy. This route verifies signed raw payloads, timestamps and event ordering. It records employer delivery and queues client updates to the client email saved on the order. Client-update delivery is tracked separately in task results. A provider acceptance is not proof of employer review.
 
 ## Background Processing
 
-The authenticated worker endpoint is `/api/job-desk/worker`; use `Authorization: Bearer <CRON_SECRET>` from a hosted scheduler every five minutes. The existing Supabase cron setup script uses a Vault secret named `job_desk_cron_secret`. Verify the live cron job and HTTP results before relying on it. The daily Vercel cron is only a fallback, not sufficient for timely processing. Do not put scheduler credentials in source control.
+The authenticated worker endpoint is `/api/job-desk/worker`; use `Authorization: Bearer <CRON_SECRET>` from a hosted scheduler every five minutes. The existing Supabase cron setup script uses a Vault secret named `job_desk_cron_secret`. Verify the live cron job and HTTP results before relying on it. Do not put scheduler credentials in source control.
 
 ## Testing
 

@@ -1,4 +1,3 @@
-import { Sandbox } from "@vercel/sandbox";
 import { Document, Packer, Paragraph } from "docx";
 import { isOfficialApplyUrl } from "./vacancy-feeds";
 
@@ -35,7 +34,7 @@ export function canAutomatePortal(provider: string, siteToken: string, url: stri
 const runner = String.raw`
 const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
-const root = process.env.APPLICATION_WORKDIR || '/vercel/sandbox';
+const root = process.env.APPLICATION_WORKDIR || process.cwd();
 const data = JSON.parse(fs.readFileSync(root + '/application.json', 'utf8'));
 let clicked = false;
 let retained = false;
@@ -145,36 +144,13 @@ try {
 } finally { if (!retained) { try { browser('close'); } catch {} } }
 `;
 
-async function checked(sandbox: Sandbox, cmd: string, args: string[]) {
-  const result = await sandbox.runCommand({ cmd, args });
-  if (result.exitCode !== 0) throw new Error(`Browser setup failed: ${cmd} (${(await result.stderr()).slice(0,250)})`);
-}
-
 export async function runPortalApplication(data: PortalApplication, cv: Buffer): Promise<PortalResult> {
   if (!canAutomatePortal(data.provider ?? "greenhouse", data.siteToken, data.url)) throw new Error("Unsupported or unverified portal URL.");
   if (!data.firstName || !data.lastName || !data.email || !data.phone) return { status: "needs_human", reason: "Candidate name, email or phone is missing." };
+  if (!process.env.APPLICATION_AGENT_URL || !process.env.APPLICATION_AGENT_TOKEN || !data.applicationId) {
+    return { status: "needs_human", clicked: false, reason: "No dedicated portal worker is available. Review this application manually." };
+  }
   const coverLetter = await Packer.toBuffer(new Document({ sections: [{ children: data.coverLetter.split(/\r?\n/).map((line) => new Paragraph({ text: line })) }] }));
-  if (process.env.APPLICATION_AGENT_URL) {
-    const { runDedicatedApplication } = await import("./application-agent");
-    return runDedicatedApplication(data, cv, coverLetter);
-  }
-  const sandbox = await Sandbox.create({ runtime: "node24", timeout: 180000 });
-  try {
-    await checked(sandbox, "sh", ["-c", "sudo dnf install -y nss nspr libxkbcommon atk at-spi2-atk libXcomposite libXdamage libXrandr mesa-libgbm libdrm alsa-lib pango cairo gtk3 >/dev/null"]);
-    await checked(sandbox, "npm", ["install", "-g", "agent-browser"]);
-    await checked(sandbox, "agent-browser", ["install"]);
-    await sandbox.writeFiles([
-      { path: "/vercel/sandbox/runner.cjs", content: Buffer.from(runner) },
-      { path: "/vercel/sandbox/application.json", content: Buffer.from(JSON.stringify(data)) },
-      { path: "/vercel/sandbox/cv.docx", content: cv },
-      { path: "/vercel/sandbox/cover-letter.docx", content: coverLetter }
-    ]);
-    const result = await sandbox.runCommand({ cmd: "node", args: ["/vercel/sandbox/runner.cjs"] });
-    const output = (await result.stdout()).trim().split("\n").at(-1);
-    if (!output) return { status: "needs_human", reason: "Browser worker returned no confirmation. Check the employer portal before retrying.", clicked: true };
-    const parsed = JSON.parse(output) as PortalResult;
-    return parsed.status === "submitted" && parsed.confirmation ? parsed : { status: "needs_human", reason: parsed.reason ?? "Submission could not be verified.", clicked: parsed.clicked };
-  } finally {
-    await sandbox.stop();
-  }
+  const { runDedicatedApplication } = await import("./application-agent");
+  return runDedicatedApplication(data, cv, coverLetter);
 }

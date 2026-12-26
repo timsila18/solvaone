@@ -1,7 +1,7 @@
 # Dedicated Application Agent
 
 This first milestone moves supported Greenhouse and Lever browser execution off
-Vercel functions into a persistent service. Existing SolvaOne matching, payment,
+the web process into a persistent service. Existing SolvaOne matching, payment,
 CV approval, authorization, send locks, reports and client notifications remain
 the control plane. This is not an unrestricted autonomous browser or a promise
 of ten vacancies. Other portals and discovery expansion are separate milestones.
@@ -17,9 +17,8 @@ docker run --restart unless-stopped -p 127.0.0.1:8080:8080 \
 Use a dedicated host behind HTTPS, an encrypted persistent volume, private
 network/firewall restrictions and a unique secret of at least 32 characters.
 Do not supply database, OpenAI or Resend keys to this container. Set the same
-secret as APPLICATION_AGENT_TOKEN in Vercel and set APPLICATION_AGENT_URL to
-the HTTPS service origin. With the URL unset, existing sandbox execution stays
-unchanged. Keep SolvaOne's scheduled task queue enabled; this service does not
+secret as APPLICATION_AGENT_TOKEN in the DigitalOcean runtime and set APPLICATION_AGENT_URL to
+the HTTPS service origin. With the URL unset, submissions require manual review. Keep SolvaOne's scheduled task queue enabled; this service does not
 replace its scheduler.
 
 Each match UUID is a durable idempotency key. Repeated POSTs return the existing
@@ -87,7 +86,7 @@ docker compose -f services/application-agent/compose.yaml ps
 ```
 
 Enter a securely generated token without placing it in chat or shell history.
-Set the matching token and HTTPS URL in Vercel only after authenticated readiness
+Set the matching token and HTTPS URL in the DigitalOcean runtime only after authenticated readiness
 and browser checks pass. Compose mounts the token as a secret file. Keep the
 token available securely for later deployments. Never use `down --volumes` on
 this stack: its application ledger prevents duplicate submissions.
@@ -131,7 +130,7 @@ the exact letter before accepting it in place of the AI-review record. A changed
 CV invalidates the letter. AI matching, CV generation and answer drafting remain
 disabled. Only run one scheduler
 replica. Existing task/application claims remain the duplicate-send safeguards;
-this is not a distributed scheduler lease. The daily Vercel recovery cron remains.
+this is not a distributed scheduler lease.
 Persistent admin browser handoff is still separate work. The allowlist limits this
 pilot endpoint only; it does not disable existing admin actions or the daily cron.
 

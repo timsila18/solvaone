@@ -4,7 +4,7 @@ export class ApplicationEmailError extends Error {
 
 export function emailSender() {
   const from = (process.env.JOB_DESK_FROM_EMAIL || process.env.FROM_EMAIL || "").trim();
-  if (!process.env.RESEND_API_KEY || !from) throw new ApplicationEmailError("Configure RESEND_API_KEY and a verified JOB_DESK_FROM_EMAIL or FROM_EMAIL in Vercel.", true);
+  if (!process.env.RESEND_API_KEY || !from) throw new ApplicationEmailError("Configure RESEND_API_KEY and a verified JOB_DESK_FROM_EMAIL or FROM_EMAIL in the application settings.", true);
   const address = from.match(/<([^>]+)>/)?.[1] ?? from;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) throw new ApplicationEmailError("The application sender must be a valid verified email address.", true);
   return from;

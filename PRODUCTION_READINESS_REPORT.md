@@ -22,7 +22,7 @@ SolvaOne is a production-oriented Next.js platform with Supabase authentication/
 
 ## Launch Risks To Check
 
-- DNS must resolve to Vercel, not legacy HostAfrica records.
+- Verify all SolvaOne web hosts against the current DigitalOcean App Platform ingress.
 - Supabase migrations must be applied before using production dashboards.
 - Daraja live credentials and callback approval must be confirmed by Safaricom.
 - Email provider is optional but should be configured for production notifications.
@@ -32,5 +32,5 @@ SolvaOne is a production-oriented Next.js platform with Supabase authentication/
 
 - Database indexes were added for payments, AI generations, tickets, logs, and consents.
 - Dashboards use bounded queries and recent records.
-- Vercel serverless runtime is suitable for initial launch; monitor API route duration for PDF/DOCX exports.
-- Consider persistent distributed rate limiting later if traffic grows across many Vercel instances.
+- Monitor API duration and memory during PDF and DOCX exports on App Platform.
+- Consider persistent distributed rate limiting later if traffic grows across multiple app instances.

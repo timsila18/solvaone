@@ -1,8 +1,6 @@
 name: Job Desk Queue Recovery
 
 on:
-  schedule:
-    - cron: '*/5 * * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -38,4 +36,4 @@ jobs:
           curl --fail-with-body --silent --show-error \
             --max-time 330 \
             --header "Authorization: Bearer $WORKER_SECRET" \
-            "https://solvaone.co.ke/api/job-desk/$ENDPOINT"
+            "https://www.solvaone.co.ke/api/job-desk/$ENDPOINT"
